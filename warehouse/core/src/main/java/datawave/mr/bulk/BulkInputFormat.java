@@ -657,7 +657,7 @@ public class BulkInputFormat extends InputFormat<Key,Value> {
             try (FSDataInputStream fdis = fs.open(file)) {
                 int length = fdis.readInt();
                 byte[] encodedPassword = new byte[length];
-                fdis.read(encodedPassword);
+                fdis.readFully(encodedPassword);
 
                 return Base64.decodeBase64(encodedPassword);
             }
