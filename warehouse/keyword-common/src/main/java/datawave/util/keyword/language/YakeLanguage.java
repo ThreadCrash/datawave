@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -97,7 +98,7 @@ public interface YakeLanguage {
      */
     class Stopwords {
 
-        static final Map<String,Set<String>> stopwordCache = new HashMap<>();
+        static final Map<String,Set<String>> stopwordCache = new ConcurrentHashMap<>();
 
         static Set<String> FAIL_MARKER = Collections.emptySet();
 
@@ -112,23 +113,28 @@ public interface YakeLanguage {
          */
         public static Set<String> loadDefaultStopWords(String language) {
             Set<String> stopwords = stopwordCache.get(language);
-            if (stopwords == FAIL_MARKER) {
-                throw new IllegalStateException("Error loading stopwords for '" + language + "', with cached failure.");
-            } else if (stopwords == null) {
+            if (stopwords == null) {
                 synchronized (stopwordCache) {
-                    try (BufferedReader r = getReaderForStopwordResource(language)) {
-                        stopwords = new HashSet<>();
-                        String line;
-                        while ((line = r.readLine()) != null) {
-                            stopwords.add(line.trim());
+                    // another thread may have loaded this language while we waited for the lock
+                    stopwords = stopwordCache.get(language);
+                    if (stopwords == null) {
+                        try (BufferedReader r = getReaderForStopwordResource(language)) {
+                            stopwords = new HashSet<>();
+                            String line;
+                            while ((line = r.readLine()) != null) {
+                                stopwords.add(line.trim());
+                            }
+                            stopwords = Collections.unmodifiableSet(stopwords);
+                            stopwordCache.put(language, stopwords);
+                        } catch (IOException e) {
+                            stopwordCache.put(language, FAIL_MARKER);
+                            throw new IllegalStateException("Error loading stopwords for '" + language + "'", e);
                         }
-                        stopwords = Collections.unmodifiableSet(stopwords);
-                        stopwordCache.put(language, stopwords);
-                    } catch (IOException e) {
-                        stopwordCache.put(language, FAIL_MARKER);
-                        throw new IllegalStateException("Error loading stopwords for '" + language + "'", e);
                     }
                 }
+            }
+            if (stopwords == FAIL_MARKER) {
+                throw new IllegalStateException("Error loading stopwords for '" + language + "', with cached failure.");
             }
             return stopwords;
         }
