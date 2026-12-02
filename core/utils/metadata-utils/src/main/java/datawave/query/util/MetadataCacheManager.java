@@ -30,7 +30,7 @@ public class MetadataCacheManager {
         cacheManager.getCacheNames().forEach(cacheName -> {
             Cache cache = cacheManager.getCache(cacheName);
             if (cache != null) {
-                log.debug("Clearing metadata cache {}.");
+                log.debug("Clearing metadata cache {}.", cacheName);
                 cache.clear();
             }
         });
