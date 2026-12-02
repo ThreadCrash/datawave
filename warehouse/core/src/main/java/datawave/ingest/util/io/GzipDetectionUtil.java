@@ -52,10 +52,12 @@ public class GzipDetectionUtil {
     public static InputStream decompressTream(InputStream inputStream) throws IOException {
         PushbackInputStream pushBack = new PushbackInputStream(inputStream, 2); // need to check first two bytes
         byte[] header = new byte[2];
-        pushBack.read(header);
-        pushBack.unread(header); // put it back on the stream
+        int read = pushBack.readNBytes(header, 0, header.length);
+        if (read > 0) {
+            pushBack.unread(header, 0, read); // put back only the bytes that were read
+        }
         int magic = ((int) header[0] & 0xff | ((header[1] << 8) & 0xff00)); // some magic
-        if (GZIPInputStream.GZIP_MAGIC == magic) {
+        if (read == header.length && GZIPInputStream.GZIP_MAGIC == magic) {
             return new GZIPInputStream(pushBack);
         } else {
             return pushBack;
