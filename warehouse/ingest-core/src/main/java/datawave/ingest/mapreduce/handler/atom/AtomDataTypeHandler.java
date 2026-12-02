@@ -113,7 +113,7 @@ public class AtomDataTypeHandler<KEYIN,KEYOUT,VALUEOUT> implements ExtendedDataT
         }
 
         // Make sure these 3 arrays are all the same size.
-        if (fieldNames.length != fieldAliases.length && fieldNames.length != fieldOverrides.length) {
+        if (fieldNames.length != fieldAliases.length || fieldNames.length != fieldOverrides.length) {
             throw new IllegalArgumentException("AtomDataTypeHandler, configured fieldNames, fieldAliases, and fieldOverrides are different lengtsh.  "
                             + "Please fix the configuration. " + fieldNames.length + "," + fieldAliases.length + "," + fieldOverrides.length);
         }
@@ -202,7 +202,8 @@ public class AtomDataTypeHandler<KEYIN,KEYOUT,VALUEOUT> implements ExtendedDataT
                 }
             } else {
 
-                String columnQualifier = getColumnQualifier(event, null);
+                // there is no field value to take markings from, so use the event's visibility
+                String columnQualifier = flatten(event.getVisibility());
                 // use the override
                 Key k = createKey(keyFieldName, this.fieldOverrides[i], columnQualifier, id, event.getVisibility(), event.getTimestamp());
                 BulkIngestKey bk = new BulkIngestKey(tname, k);
