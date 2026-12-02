@@ -43,7 +43,7 @@ public class AccumuloConnectionFactoryImpl implements AccumuloConnectionFactory 
 
     protected String defaultPoolName = null;
 
-    protected static AccumuloConnectionFactoryImpl factory = null;
+    protected static volatile AccumuloConnectionFactoryImpl factory = null;
 
     public static AccumuloConnectionFactory getInstance(AccumuloTableCache cache, ConnectionPoolsProperties config) {
         if (factory == null) {
