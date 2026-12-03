@@ -88,8 +88,10 @@ public class IndexStatsResponse extends BaseQueryResponse implements Serializabl
                 switch (number) {
                     case 1:
                         other.fieldStats.add(input.mergeObject(null, FieldStat.SCHEMA));
+                        break;
                     default:
                         input.handleUnknownField(number, SCHEMA);
+                        break;
                 }
             }
         }

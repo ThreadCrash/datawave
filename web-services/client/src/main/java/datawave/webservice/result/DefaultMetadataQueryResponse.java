@@ -102,6 +102,7 @@ public class DefaultMetadataQueryResponse extends MetadataQueryResponseBase<Defa
                 switch (number) {
                     case 1:
                         message.setTotalResults(input.readUInt64());
+                        break;
                     case 2:
                         if (message.fields == null) {
                             message.fields = new ArrayList<MetadataFieldBase>();
