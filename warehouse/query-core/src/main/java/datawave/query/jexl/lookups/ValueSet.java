@@ -103,7 +103,8 @@ public class ValueSet implements Set<String>, Serializable {
     public boolean equals(Object o) {
         if (!(o instanceof ValueSet))
             return false;
-        return values.equals(o) && exceededThreshold == ((ValueSet) o).exceededThreshold && threshold == ((ValueSet) o).threshold;
+        ValueSet other = (ValueSet) o;
+        return values.equals(other.values) && exceededThreshold == other.exceededThreshold && threshold == other.threshold;
     }
 
     public int hashCode() {

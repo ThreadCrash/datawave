@@ -136,7 +136,7 @@ public class IndexLookupMap implements Map<String,ValueSet>, Serializable {
             return false;
         IndexLookupMap other = (IndexLookupMap) o;
         return index.equals(other.index) && exceededKeyThreshold == other.exceededKeyThreshold && keyThreshold == other.keyThreshold
-                        && keyThreshold == other.valueThreshold;
+                        && valueThreshold == other.valueThreshold;
     }
 
     public int hashCode() {
